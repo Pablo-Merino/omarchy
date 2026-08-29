@@ -81,7 +81,11 @@ Ukrainian|ua'
 OMARCHY_USERNAME_PATTERN='^[a-z_][a-z0-9_-]*[$]?$'
 OMARCHY_RESERVED_USERNAMES='^(root|bin|daemon|mail|ftp|http|nobody|dbus|systemd-coredump|systemd-network|systemd-oom|systemd-journal-remote|systemd-resolve|systemd-timesync|tss|uuidd|alpm|git|avahi|cups|lp|_talkd|polkitd|rtkit|qemu|brltty|gluster|rpc|libvirt-qemu|pcscd|nvidia-persistenced|sddm)$'
 OMARCHY_HOSTNAME_PATTERN='^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$'
-OMARCHY_HOSTNAME_DEFAULT='omarchy'
+OMARCHY_HOSTNAME_DEFAULT='omarchy-server'
+
+# The server account is reachable over SSH with password auth enabled, so it
+# gets a longer floor than a desktop login sitting behind a physical keyboard.
+OMARCHY_PASSWORD_MIN_LENGTH=12
 
 # Installer targets are empty, so any account is fair game; first-boot setup
 # overrides this because its machine already has users.
@@ -129,10 +133,12 @@ omarchy_prompt_password() {
     password_confirmation=$(gum input --placeholder "Must match the password you just typed" --prompt.foreground="#845DF9" --password --prompt "Confirm> ") && status=0 || status=$?
     ((status == 0)) || return $status
 
-    if [[ -n "$password" && "$password" == "$password_confirmation" ]]; then
-      return 0
-    elif [[ -z "$password" ]]; then
+    if [[ -z "$password" ]]; then
       notice "Your password can't be blank!" 1
+    elif (( ${#password} < OMARCHY_PASSWORD_MIN_LENGTH )); then
+      notice "Password must be at least $OMARCHY_PASSWORD_MIN_LENGTH characters" 1
+    elif [[ "$password" == "$password_confirmation" ]]; then
+      return 0
     else
       notice "Passwords didn't match!" 1
     fi
@@ -152,7 +158,7 @@ omarchy_prompt_identity() {
 omarchy_prompt_hostname() {
   local status
   while true; do
-    hostname=$(gum input --placeholder "Letters, digits, and dashes (or return for 'omarchy')" --prompt.foreground="#845DF9" --prompt "Hostname> ") && status=0 || status=$?
+    hostname=$(gum input --placeholder "Letters, digits, and dashes (or return for '$OMARCHY_HOSTNAME_DEFAULT')" --prompt.foreground="#845DF9" --prompt "Hostname> ") && status=0 || status=$?
     ((status == 0)) || return $status
 
     if [[ -z $hostname ]]; then

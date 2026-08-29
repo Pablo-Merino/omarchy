@@ -163,12 +163,19 @@ pass "username prompt propagates Esc and Ctrl+C without dying under set -e"
 
 # Password
 
-run_prompt omarchy_prompt_password "0:one" "0:two" "0:" "0:" "0:s3cret" "0:s3cret"
+# Passwords are at least OMARCHY_PASSWORD_MIN_LENGTH here so the mismatch branch
+# is what rejects them, not the length floor.
+run_prompt omarchy_prompt_password "0:s3cret-one-long" "0:s3cret-two-long" "0:" "0:" "0:s3cret-passphrase" "0:s3cret-passphrase"
 assert_status 0 "password prompt accepts a confirmed password"
-[[ $(field password) == "s3cret" ]] || fail "password prompt keeps the confirmed password"
+[[ $(field password) == "s3cret-passphrase" ]] || fail "password prompt keeps the confirmed password"
 assert_notices "password prompt explains each rejection" "Passwords didn't match!
 Your password can't be blank!"
 pass "password prompt rejects mismatched and blank passwords"
+
+run_prompt omarchy_prompt_password "0:short" "0:short" "0:s3cret-passphrase" "0:s3cret-passphrase"
+assert_status 0 "password prompt accepts a long enough password after a short one"
+assert_notices "password prompt explains the length floor" "Password must be at least 12 characters"
+pass "password prompt enforces the server password floor"
 
 run_prompt omarchy_prompt_password "0:s3cret" "1:"
 assert_status "$OMARCHY_FORM_BACK" "password prompt reports Esc on the confirmation as back"
