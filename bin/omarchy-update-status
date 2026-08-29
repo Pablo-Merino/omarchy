@@ -5,6 +5,8 @@
 
 set -e
 
+[[ -f /etc/omarchy-server ]] && exit 0
+
 if omarchy-update-available >/dev/null; then
   omarchy-shell -q omarchy.system-update refresh
 else
