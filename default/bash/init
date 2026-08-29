@@ -3,6 +3,15 @@ if command -v mise &> /dev/null; then
 fi
 
 if [[ $- == *i* ]] && [[ ${TERM:-} != "dumb" ]] && command -v starship &> /dev/null; then
+  # A physical console draws from a console font of at most 512 glyphs, which
+  # has no arrow/Nerd Font codepoints, so the normal prompt renders as "?"
+  # there. Swap in an ASCII config for the VT only; SSH keeps the real one.
+  # An explicit STARSHIP_CONFIG stays untouched.
+  if [[ ${TERM:-} == "linux" && -z ${STARSHIP_CONFIG:-} &&
+        -r "$OMARCHY_PATH/default/starship-console.toml" ]]; then
+    export STARSHIP_CONFIG="$OMARCHY_PATH/default/starship-console.toml"
+  fi
+
   eval "$(starship init bash)"
 fi
 

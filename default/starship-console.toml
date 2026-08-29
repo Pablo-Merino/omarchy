@@ -1,0 +1,44 @@
+# ASCII-only prompt for the Linux virtual console.
+#
+# The VT renders from a console font holding at most 512 glyphs. Measured
+# against the fonts Arch ships (default8x16, lat2-16, ter-v16n): none contain
+# U+276F (the default prompt's arrow), U+2717, U+21E1, or any Nerd Font glyph,
+# so the normal prompt arrives as "?" on a physical console. Loading a
+# different console font does not help - no PSF font carries those codepoints,
+# and Terminus additionally drops U+2580, which the Omarchy logo art needs.
+#
+# default/bash/init selects this when TERM=linux. SSH sessions and terminal
+# emulators are unaffected and keep the normal prompt.
+
+add_newline = true
+command_timeout = 200
+format = "[$directory$git_branch$git_status]($style)$character"
+
+[character]
+error_symbol = "[x](bold cyan)"
+success_symbol = "[>](bold cyan)"
+
+[directory]
+truncation_length = 2
+truncation_symbol = ".../"
+repo_root_style = "bold cyan"
+repo_root_format = "[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style) "
+
+[git_branch]
+format = "[$branch]($style) "
+style = "italic cyan"
+
+[git_status]
+format     = '[$all_status]($style)'
+style      = "cyan"
+ahead      = "^${count} "
+diverged   = "^${ahead_count}v${behind_count} "
+behind     = "v${count} "
+conflicted = "! "
+up_to_date = ""
+untracked  = "? "
+modified   = "* "
+stashed    = "$ "
+staged     = "+ "
+renamed    = "> "
+deleted    = "- "
