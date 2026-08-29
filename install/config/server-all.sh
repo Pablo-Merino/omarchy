@@ -1,0 +1,8 @@
+run_logged "$OMARCHY_INSTALL/config/ssh-command-path.sh"
+run_logged "$OMARCHY_INSTALL/config/ssh-keepalive.sh"
+run_logged "$OMARCHY_INSTALL/config/docker.sh"
+run_logged "$OMARCHY_INSTALL/config/snapper.sh"
+run_logged "$OMARCHY_INSTALL/config/server-sshd.sh"
+run_logged "$OMARCHY_INSTALL/config/server-issue.sh"
+run_logged "$OMARCHY_INSTALL/config/server-services.sh"
+run_logged "$OMARCHY_INSTALL/config/server-firewall.sh"

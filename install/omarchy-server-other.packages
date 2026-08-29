@@ -1,0 +1,5 @@
+# Hardware packages needed to boot supported server hardware.
+linux-t2
+linux-t2-headers
+limine-mkinitcpio-hook
+limine-snapper-sync
